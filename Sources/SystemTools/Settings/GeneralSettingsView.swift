@@ -1,0 +1,52 @@
+import SwiftUI
+
+struct GeneralSettingsTab: View {
+    @AppStorage("gatepass.general.autoLaunch") private var autoLaunch = false
+    @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
+
+    private var language: AppLanguage {
+        AppLanguage(rawValue: languageRaw) ?? .system
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(gatePassCopy("界面语言", "Interface language", language: language), selection: $languageRaw) {
+                    ForEach(AppLanguage.allCases) { option in
+                        Text(option.displayName(in: language))
+                            .tag(option.rawValue)
+                    }
+                }
+
+                CoreSupportingText(gatePassCopy(
+                    "语言更改仅影响系统工具。",
+                    "Changes apply to system tools only.",
+                    language: language
+                ))
+            } header: {
+                CoreSettingsSectionHeader(
+                    title: gatePassCopy("应用语言", "App Language", language: language)
+                )
+            }
+
+            Section {
+                Toggle(
+                    gatePassCopy("解除隔离后自动打开 App", "Open the App after removing quarantine", language: language),
+                    isOn: $autoLaunch
+                )
+
+                CoreSupportingText(gatePassCopy(
+                    "仅在一次处理一个 App 时生效。关闭后，MacKit 只移除隔离属性。",
+                    "Only applies when processing one App at a time. When off, MacKit only removes the quarantine attribute.",
+                    language: language
+                ))
+            } header: {
+                CoreSettingsSectionHeader(
+                    title: gatePassCopy("处理完成后", "After Processing", language: language)
+                )
+            }
+        }
+        .font(CoreTypography.controlFont)
+        .formStyle(.grouped)
+    }
+}
