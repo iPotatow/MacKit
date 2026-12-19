@@ -10,6 +10,7 @@ on:
       - Tests/**
       - Bridge/**
       - script/**
+      - .github/release-assets/**
       - Package.swift
       - Package.resolved
       - VERSION
@@ -258,7 +259,8 @@ jobs:
             shasum -a 256 MacKit.zip "MacKit-$VERSION.dmg" > SHA256SUMS
           )
 
-          ditto "$APP" "$CI_ARTIFACT_DIR/MacKit.app"
+          cp "$RELEASE_DIR/MacKit.zip" "$CI_ARTIFACT_DIR/"
+          cp "$RELEASE_DIR/SHA256SUMS" "$CI_ARTIFACT_DIR/"
           cp "$RELEASE_DIR/MacKit-$VERSION.dmg" "$CI_ARTIFACT_DIR/"
 
       - name: Verify release packages

@@ -1,24 +1,9 @@
 #!/bin/zsh
-
-set -e
-
+set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
-APP="$(find "$HERE" -maxdepth 1 -type d -name "*.app" -print -quit)"
-
-if [[ -z "$APP" ]]; then
-    echo "App not found."
-    read -r "?Press Return to exit…"
-    exit 1
-fi
-
-NAME="$(basename "$APP")"
-TARGET="/Applications/$NAME"
-
-echo "Installing $NAME…"
-
-rm -rf "$TARGET"
-/usr/bin/ditto "$APP" "$TARGET"
-/usr/bin/xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null || true
-/usr/bin/open "$TARGET"
-
-echo "Done."
+APP="$HERE/MacKit.app"
+test -d "$APP"
+/usr/bin/codesign --verify --deep --strict "$APP"
+echo "请将 MacKit 拖入应用程序文件夹。如需替换旧版，请在访达中确认。"
+/usr/bin/open /Applications
+/usr/bin/open -R "$APP"
