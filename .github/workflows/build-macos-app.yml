@@ -79,14 +79,6 @@ jobs:
             SHOULD_PUBLISH=true
           elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "${{ inputs.publish_release }}" == "true" && "$GITHUB_REF_NAME" == "main" ]]; then
             SHOULD_PUBLISH=true
-          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_TYPE" == "branch" && "$GITHUB_REF_NAME" == "main" ]]; then
-            COMMIT_MESSAGE="$(git log -1 --pretty=%B "$GITHUB_SHA")"
-            if grep -Fq "[rerelease]" <<< "$COMMIT_MESSAGE"; then
-              SHOULD_PUBLISH=true
-              REPLACE_EXISTING=true
-            elif ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              SHOULD_PUBLISH=true
-            fi
           fi
 
           if [[ "$SHOULD_PUBLISH" == "true" ]]; then
