@@ -1,10 +1,15 @@
 #if canImport(AppKit)
 import AppKit
+import PortMonitor
 
 @MainActor
 final class MacKitAppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
     private var awaitingDecision = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        PortMonitoring.applyPreferences()
+    }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !awaitingDecision else { return .terminateLater }
@@ -42,6 +47,7 @@ final class MacKitAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        PortMonitoring.stop()
         model?.cancelAllActiveTasks()
     }
 }

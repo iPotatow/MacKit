@@ -11,9 +11,11 @@ let package = Package(
     targets: [
         .target(name: "MacKitCore"),
         .target(name: "SystemTools", swiftSettings: [.swiftLanguageMode(.v5)]),
+        .target(name: "PortMonitor", swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "PortMonitorTests", dependencies: ["PortMonitor"]),
         .executableTarget(
             name: "MacKitApp",
-            dependencies: ["MacKitCore", "SystemTools"],
+            dependencies: ["MacKitCore", "SystemTools", "PortMonitor"],
             exclude: ["Resources"]
         ),
         .testTarget(

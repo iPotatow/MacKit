@@ -1,6 +1,7 @@
 #if canImport(SwiftUI)
 import SwiftUI
 import SystemTools
+import PortMonitor
 import AppKit
 import Combine
 
@@ -223,6 +224,7 @@ struct SettingsView: View {
     @EnvironmentObject private var updater: MacKitUpdater
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var monitorEnabled = PortMonitoring.enabled
     @State private var tab: SettingsTab = .general
     @AppStorage("preferredAppearance") private var preferredAppearance = "跟随系统"
     @AppStorage("browserCookieSource") private var browserCookieSource = "Chrome"
@@ -401,7 +403,23 @@ struct SettingsView: View {
                     updateSettings
                 case .xhs: xhsSettings
                 case .douyin: douyinSettings
-                case .systemTools: SystemToolSettings().frame(height: 340)
+                case .systemTools:
+                    CoreSettingsSection("接口监测") {
+                        settingsToggleRow("在菜单栏显示接口状态并提示设备插拔", isOn: Binding(
+                            get: { monitorEnabled },
+                            set: { enabled in
+                                PortMonitoring.enabled = enabled
+                                monitorEnabled = enabled
+                            }
+                        ), showsDivider: monitorEnabled)
+                        if monitorEnabled {
+                            SettingsControlRow("USB-C、雷雳和 SD 卡", showsDivider: false) {
+                                Button("显示连接卡片") { PortMonitoring.showConnections() }
+                                    .coreAction()
+                            }
+                        }
+                    }
+                    SystemToolSettings().frame(height: 340)
                 case .advanced: advancedSettings
                 }
             }
