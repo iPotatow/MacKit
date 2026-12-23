@@ -78,8 +78,6 @@ jobs:
 
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_TYPE" == "tag" ]]; then
             SHOULD_PUBLISH=true
-          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" && "$TAG" == "v0.0.1" && "$(git rev-parse HEAD^)" == "3606adff36f637f7cb22c3c90d2238ada9e72ac4" ]]; then
-            SHOULD_PUBLISH=true
           elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "${{ inputs.publish_release }}" == "true" && "$GITHUB_REF_NAME" == "main" ]]; then
             SHOULD_PUBLISH=true
           fi
